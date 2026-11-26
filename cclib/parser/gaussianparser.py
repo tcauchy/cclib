@@ -1791,6 +1791,11 @@ class Gaussian(logfileparser.Logfile):
             line = next(inputfile)
 
             p = re.compile(r"(\d+)")
+
+            def orbital(label: str) -> tuple[int, int]:
+                """(index into moenergies, 0 for alpha or restricted, 1 for beta) of '32' or '35B'."""
+                return int(p.match(label).group()) - 1, 1 if label[-1] == "B" else 0
+
             CIScontrib = []
             while line.find(" ->") >= 0:  # This is a contribution to the transition
                 parts = line.split("->")
@@ -1798,35 +1803,24 @@ class Gaussian(logfileparser.Logfile):
                 # Has to deal with lines like:
                 #       32 -> 38         0.04990
                 #      35A -> 45A        0.01921
-                frommoindex = 0  # For restricted or alpha unrestricted
-                fromMO = parts[0].strip()
-                if fromMO[-1] == "B":
-                    frommoindex = 1  # For beta unrestricted
-                fromMO = (
-                    int(p.match(fromMO).group()) - 1
-                )  # subtract 1 so that it is an index into moenergies
-
                 t = parts[1].split()
-                tomoindex = 0
-                toMO = t[0]
-                if toMO[-1] == "B":
-                    tomoindex = 1
-                toMO = (
-                    int(p.match(toMO).group()) - 1
-                )  # subtract 1 so that it is an index into moenergies
-
-                percent = utils.float(t[1])
                 # For restricted calculations, the percentage will be corrected
                 # after parsing (see after_parsing() above).
-                CIScontrib.append([(fromMO, frommoindex), (toMO, tomoindex), percent])
+                CIScontrib.append([orbital(parts[0].strip()), orbital(t[0]), utils.float(t[1])])
+                line = next(inputfile)
+
+            # De-excitation contributions (the Y amplitudes of TD-DFT and TD-HF, printed after the
+            # excitations when iop(9/40) lowers the printing threshold):
+            #       32 <- 38         0.00081
+            # As in the Q-Chem parser, they are stored with the orbitals reversed: from the virtual
+            # orbital (38) to the occupied one (32). The transition density of the state is then
+            # sum c phi_from phi_to over all the contributions, with c = X or Y.
+            while line.find(" <-") >= 0:
+                parts = line.split("<-")
+                t = parts[1].split()
+                CIScontrib.append([orbital(t[0]), orbital(parts[0].strip()), utils.float(t[1])])
                 line = next(inputfile)
             self.append_attribute("etsecs", CIScontrib)
-
-            # Skip over 'de-excitation' contributions (these are typically hidden but can be revealed
-            # by iop(9/40=2)).
-            while line.find(" <-") >= 0:
-                # These are not processed atm.
-                line = next(inputfile)
 
             # Check if this state is our 'state of interest' (for optimisations etc).
             if "This state for optimization and/or second-order correction" in line:
