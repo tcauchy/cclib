@@ -256,6 +256,13 @@ class OrcaTDDFTTest(GenericTDTest):
     method = "TDA"
     expected_f_max = 1.17
 
+    def testetdips(self, data: "ccData") -> None:
+        """Are the transition electric dipoles consistent with the oscillator strengths?"""
+        assert numpy.shape(data.etdips) == (self.number, 3)
+        energies = utils.convertor(numpy.asarray(data.etenergies), "wavenumber", "hartree")
+        oscs = 2.0 / 3.0 * energies * numpy.sum(numpy.asarray(data.etdips) ** 2, axis=1)
+        numpy.testing.assert_allclose(oscs, data.etoscs, atol=1.0e-4)
+
 
 class QChemTDDFTTest(GenericTDTest):
     """Customized time-dependent HF/DFT unittest"""

@@ -84,7 +84,7 @@ class ORCA(logfileparser.Logfile):
     def sort_et(self):
         # ORCA prints singlet and triplet excited states separately, so the energies are out of order.
         if hasattr(self, "etenergies"):
-            prop_names = ("etenergies", "etsyms", "etoscs", "etsecs", "etrotats")
+            prop_names = ("etenergies", "etsyms", "etoscs", "etsecs", "etrotats", "etdips")
 
             # First, set energies properly, keeping track of each energy's old index.
             energy_index = sorted(
@@ -1372,6 +1372,8 @@ Dispersion correction           -0.016199959
             # Standard header, occasionally changes
             header = ["d", "header", "header", "d"]
             energy_intensity: Callable[[str], tuple[float, float]] | None = None
+            # Transition electric dipoles (au), filled by the parsers of the sections that print them
+            dipoles: list[list[float]] = []
 
             if (
                 line == "ABSORPTION SPECTRUM VIA TRANSITION ELECTRIC DIPOLE MOMENTS"
@@ -1391,10 +1393,12 @@ Dispersion correction           -0.016199959
                         state, energy, wavelength, intensity, t2, tx, ty, tz = (
                             utils.float(x) for x in line.split()
                         )
+                        dipoles.append([tx, ty, tz])
                     except ValueError:
                         # Must be spin forbidden and thus no intensity
                         energy = utils.float(line.split()[1])
                         intensity = 0
+                        dipoles.append([0.0, 0.0, 0.0])
                     energy = utils.convertor(energy, "wavenumber", "hartree")
                     return energy, intensity
 
@@ -1429,6 +1433,7 @@ Dispersion correction           -0.016199959
                     energy = utils.convertor(
                         utils.float(energy_wavenumber), "wavenumber", "hartree"
                     )
+                    dipoles.append([utils.float(tx), utils.float(ty), utils.float(tz)])
                     return energy, utils.float(intensity)
 
             # Check for variations
@@ -1771,13 +1776,16 @@ Dispersion correction           -0.016199959
                             "New excited state energies encountered in spectrum section, resetting excited state attributes"
                         )
 
-                        for attr in ("etenergies", "etsyms", "etoscs", "etsecs", "etrotats"):
+                        for attr in ("etenergies", "etsyms", "etoscs", "etsecs", "etrotats", "etdips"):
                             if hasattr(self, attr):
                                 delattr(self, attr)
 
                         self.set_attribute("etenergies", etenergies)
 
                     self.set_attribute("etoscs", etoscs)
+                    # Printed in the same order as the energies (sorted by ORCA 6)
+                    if len(dipoles) == len(etenergies):
+                        self.set_attribute("etdips", dipoles)
 
                 # Save everything to transprop.
                 self.transprop[name] = (numpy.asarray(etenergies), numpy.asarray(etoscs))
