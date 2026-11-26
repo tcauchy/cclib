@@ -64,13 +64,15 @@ class ORCA(logfileparser.Logfile):
         # Example lines:
         #    32a ->  38a  :     0.045759 (c= -0.21391281)
         #    17a ->  20a  :     0.061720
+        #     4a ->   9a  :    -0.000071
         #   1779a -> 1787a  :     1.000000 (c=  1.00000000)
-        # where the coefficient is not present for RPA.
+        # where the coefficient is not present for RPA, whose weight (X^2 - Y^2) can be
+        # negative when small contributions are printed (tprint below the default 0.01).
         self.re_singly_excited_configuration = re.compile(
             r"""
             \s*(?P<start>\d+)(?P<start_spin>[ab])\s*->
             \s*(?P<end>\d+)(?P<end_spin>[ab])\s+:
-            \s*(?P<weight>\d\.\d{6})
+            \s*(?P<weight>-?\d\.\d{6})
             (?:\s\(c=\s+(?P<coefficient>-?\d\.\d{8})\))?
             """,
             flags=re.VERBOSE,
