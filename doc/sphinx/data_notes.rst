@@ -169,6 +169,8 @@ In these tuples, the value of alpha/beta is 0 or 1, respectively. For a restrict
 
 The excitation coefficient is always converted to its unnormalized value by cclib - so the sum of the squared coefficients of all alpha and beta excitations should be unity. It is important to keep in mind, however, that only the square of the excitation coefficient has a physical meaning, and its sign depends on the numerical procedures used by each program.
 
+For TD-DFT and TD-HF (random phase approximation), some programs also print de-excitation coefficients (Y), e.g. Q-Chem, or Gaussian with ``iop(9/40)``. They are stored in the same list with the two orbitals reversed: the first tuple is then the virtual MO and the second the occupied MO. The sum of the squared excitation coefficients minus the sum of the squared de-excitation coefficients is then unity, and the transition density of the state is proportional to the sum of the coefficients times the product of the two MOs (X + Y for each pair of orbitals); in the same calculation, the signs of the coefficients are consistent with each other and with the MO coefficients.
+
 etsyms
 ------
 

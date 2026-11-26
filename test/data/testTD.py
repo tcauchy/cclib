@@ -216,6 +216,20 @@ class GaussianTDDFTTest(GenericTDTest):
         """Is the shape of etmagdips correct?"""
         assert numpy.shape(data.etmagdips) == (self.number, 3)
 
+    @skipForParser("FChk", "The formatted checkpoint has no excitation amplitudes")
+    def testsecs_deexcitation(self, data: "ccData") -> None:
+        """Are the de-excitation amplitudes (iop(9/40=2)) stored from the virtual to the occupied
+        orbital, so that the X**2 - Y**2 sum is close to 1?"""
+        homo = data.homos[0]
+        lowest = data.etsecs[numpy.argmin(data.etenergies)]
+        excitations = [c for (s, e, c) in lowest if s[0] <= homo < e[0]]
+        deexcitations = [c for (s, e, c) in lowest if e[0] <= homo < s[0]]
+        # dvb_td, Gaussian 09: "35 <- 37 -0.01172" stored as [(36, 0), (34, 0), -0.01657]
+        assert len(deexcitations) >= 1
+        assert len(excitations) + len(deexcitations) == len(lowest)
+        total = sum(c * c for c in excitations) - sum(c * c for c in deexcitations)
+        assert abs(total - 1.0) < 0.16
+
 
 class GAMESSUSTDDFTTest(GenericTDTest):
     """Customized time-dependent HF/DFT unittest"""
