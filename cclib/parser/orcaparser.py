@@ -84,7 +84,16 @@ class ORCA(logfileparser.Logfile):
     def sort_et(self):
         # ORCA prints singlet and triplet excited states separately, so the energies are out of order.
         if hasattr(self, "etenergies"):
-            prop_names = ("etenergies", "etsyms", "etoscs", "etsecs", "etrotats", "etdips")
+            prop_names = (
+                "etenergies",
+                "etsyms",
+                "etoscs",
+                "etsecs",
+                "etrotats",
+                "etdips",
+                "etveldips",
+                "etmagdips",
+            )
 
             # First, set energies properly, keeping track of each energy's old index.
             energy_index = sorted(
@@ -1359,6 +1368,43 @@ Dispersion correction           -0.016199959
             if len(etsyms) > 0:
                 self.extend_attribute("etsyms", etsyms)
 
+        # Transition velocity dipoles <0|del|n> (au), as etveldips of Gaussian. This section is not
+        # parsed as a spectrum: its oscillator strengths are those of the velocity gauge.
+        #
+        # ORCA 5:
+        # -----------------------------------------------------------------------------
+        #          ABSORPTION SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS
+        # -----------------------------------------------------------------------------
+        # State   Energy    Wavelength   fosc        P2         PX        PY        PZ
+        #         (cm-1)      (nm)                 (au**2)     (au)      (au)      (au)
+        # -----------------------------------------------------------------------------
+        #    1   43166.7    231.7   0.000148322   0.00004   0.00652  -0.00112   0.00000
+        #
+        # ORCA 6:
+        # ----------------------------------------------------------------------------------------------------
+        #                      ABSORPTION SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS
+        # ----------------------------------------------------------------------------------------------------
+        #      Transition      Energy     Energy  Wavelength fosc(P2)      P2        PX        PY        PZ
+        #                       (eV)      (cm-1)    (nm)                 (au**2)    (au)      (au)      (au)
+        # ----------------------------------------------------------------------------------------------------
+        #   0-1A  ->  1-1A    6.214495   50123.3   199.5   0.006318784   0.00216  -0.04494   0.01195   0.00132
+        if line.strip() == "ABSORPTION SPECTRUM VIA TRANSITION VELOCITY DIPOLE MOMENTS":
+            self.skip_lines(inputfile, ["d", "header", "header", "d"])
+            etveldips = []
+            line = next(inputfile)
+            while (
+                line.strip()
+                and not utils.str_contains_only(line.strip(), ["-"])
+                and not line.strip().startswith("*")
+            ):
+                if "spin forbidden" in line:
+                    etveldips.append([0.0, 0.0, 0.0])
+                else:
+                    etveldips.append([utils.float(t) for t in line.split()[-3:]])
+                line = next(inputfile)
+            if hasattr(self, "etenergies") and len(etveldips) == len(self.etenergies):
+                self.set_attribute("etveldips", etveldips)
+
         # Parse the various absorption spectra for TDDFT and ROCIS.
         if "CD SPECTRUM" not in line and (
             "ABSORPTION SPECTRUM" in line or "ELECTRIC DIPOLE" in line
@@ -1776,7 +1822,16 @@ Dispersion correction           -0.016199959
                             "New excited state energies encountered in spectrum section, resetting excited state attributes"
                         )
 
-                        for attr in ("etenergies", "etsyms", "etoscs", "etsecs", "etrotats", "etdips"):
+                        for attr in (
+                            "etenergies",
+                            "etsyms",
+                            "etoscs",
+                            "etsecs",
+                            "etrotats",
+                            "etdips",
+                            "etveldips",
+                            "etmagdips",
+                        ):
                             if hasattr(self, attr):
                                 delattr(self, attr)
 
@@ -1811,8 +1866,15 @@ Dispersion correction           -0.016199959
             #  0( 1)-> 1( 1) 1   37192.8    268.9     0.00000  -0.00000  -0.34085   0.00000
             # ...
             # ------------------------------------------------------------------------------
+            #
+            # MX, MY, MZ are the magnetic transition dipoles in atomic units (e hbar / m_e, that is
+            # two Bohr magnetons); they are stored in Bohr magnetons, as etmagdips of Gaussian (the
+            # matrix elements of the angular momentum in hbar) and Turbomole. Checked on HCFClBr
+            # (PBE0/def2-SVP, ORCA 6.1 and Gaussian 09, same geometry): the vectors of ORCA are half
+            # those of Gaussian, and R = -235.7 mu.m for both programs with m in Bohr magnetons.
             etenergies = []
             etrotats = []
+            etmagdips = []
             self.skip_lines(inputfile, ["d", "State   Energy Wavelength", "(cm-1)   (nm)", "d"])
             line = next(inputfile)
             # The stray "Transition_Moments" line appears in ORCA 6.
@@ -1830,8 +1892,10 @@ Dispersion correction           -0.016199959
                     etenergy_wavenumber = utils.float(tokens[-6])
                 etenergies.append(utils.convertor(etenergy_wavenumber, "wavenumber", "hartree"))
                 etrotats.append(etrotat)
+                etmagdips.append([2.0 * mx, 2.0 * my, 2.0 * mz])
                 line = next(inputfile)
             self.set_attribute("etrotats", etrotats)
+            self.set_attribute("etmagdips", etmagdips)
             if not hasattr(self, "etenergies"):
                 self.logger.warning(
                     "etenergies not parsed before ECD section, the output file may be malformed"

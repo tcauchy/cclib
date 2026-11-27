@@ -40,7 +40,7 @@ class ccData:
         etoscs -- oscillator strengths of electronic transitions (array[1])
         etdips -- electric transition dipoles of electronic transitions (array[2], ebohr)
         etveldips -- velocity-gauge electric transition dipoles of electronic transitions (array[2], ebohr)
-        etmagdips -- magnetic transition dipoles of electronic transitions (array[2], ebohr)
+        etmagdips -- magnetic transition dipoles of electronic transitions (array[2], Bohr magnetons)
         etrotats -- rotatory strengths of electronic transitions (array[1], ??)
         etsecs -- singly-excited configurations for electronic transitions (list of lists)
         etsyms -- symmetries of electronic transitions (list of string)
