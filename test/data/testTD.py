@@ -271,6 +271,19 @@ class OrcaTDDFTTest(GenericTDTest):
         oscs = 2.0 / 3.0 * energies * numpy.sum(numpy.asarray(data.etdips) ** 2, axis=1)
         numpy.testing.assert_allclose(oscs, data.etoscs, atol=1.0e-4)
 
+    def testetveldipsshape(self, data: "ccData") -> None:
+        """Is the shape of etveldips correct?"""
+        assert numpy.shape(data.etveldips) == (self.number, 3)
+
+    def testetmagdips(self, data: "ccData") -> None:
+        """Are the magnetic transition dipoles (Bohr magnetons) consistent with the rotatory
+        strengths, R = -235.7 mu.m (1e-40 cgs, mu in e bohr)?"""
+        assert numpy.shape(data.etmagdips) == (self.number, 3)
+        rotats = -235.72 * numpy.sum(
+            numpy.asarray(data.etdips) * numpy.asarray(data.etmagdips), axis=1
+        )
+        numpy.testing.assert_allclose(rotats, data.etrotats, atol=1.0e-3)
+
 
 class QChemTDDFTTest(GenericTDTest):
     """Customized time-dependent HF/DFT unittest"""
