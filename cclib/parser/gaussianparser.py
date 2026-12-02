@@ -1098,6 +1098,15 @@ class Gaussian(logfileparser.Logfile):
             self.metadata["methods"].append("MP2")
             self.append_attribute("mpenergies", [utils.float(line.split("=")[2])])
 
+        # Double-hybrid functionals add a scaled MP2-like correlation to the SCF
+        # energy. The "SCF Done" energy lacks it; the total energy of the method is
+        # on the line printed after the SCF (with the dispersion correction, if any):
+        #  E2(B2PLYP) =    -0.6452836944D-01 E(B2PLYP) =    -0.76289525032634D+02
+        # It is stored in mpenergies, as for double hybrids in ORCA (issue #746).
+        if line[:4] == " E2(" and " E(" in line:
+            self.metadata["methods"].append("MP2")
+            self.append_attribute("mpenergies", [utils.float(line.split("=")[-1])])
+
         # Example MP3 output line:
         #  E3=       -0.10518801D-01     EUMP3=      -0.75012800924D+02
         if line[34:40] == "EUMP3=":

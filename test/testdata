@@ -224,6 +224,7 @@ MP        Gaussian    GaussianMP4SDTQTest   basicGaussian09       water_mp4.log
 MP        Gaussian    GaussianMP4SDTQTest   basicGaussian16       water_mp4.log
 MP        Gaussian    GenericMP5Test        basicGaussian09       water_mp5.log
 MP        Gaussian    GenericMP5Test        basicGaussian16       water_mp5.log
+MP        Gaussian    GaussianDoubleHybridTest basicGaussian09     water_b2plyp_d3bj.log
 MP        Jaguar      GenericMP2Test        basicJaguar7.0        water_lmp2.out
 MP        Jaguar      GenericMP2Test        basicJaguar8.3        water_lmp2.out
 MP        GAMESS      GenericMP2Test        basicFirefly8.0       water_mp2.out
@@ -241,6 +242,7 @@ MP        ORCA        GenericMP2Test        basicORCA5.0          water_mp2.out
 MP        ORCA        GenericMP2Test        basicORCA6.0          water_mp2.out
 MP        ORCA        GenericMP3Test        basicORCA5.0          water_mp3.out
 MP        ORCA        GenericMP3Test        basicORCA6.0          water_mp3.out
+MP        ORCA        OrcaDoubleHybridTest  basicORCA6.1          water_b2plyp_d3bj.out
 MP        Psi4        GenericMP2Test        basicPsi4-1.2.1       water_mp2.out
 MP        Psi4        GenericMP2Test        basicPsi4-1.3.1       water_mp2.out
 MP        Psi4        GenericMP2Test        basicPsi4-1.7         water_mp2.out

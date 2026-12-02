@@ -5,6 +5,8 @@
 
 """Test Moller-Plesset logfiles in cclib"""
 
+from cclib.parser import utils
+
 import numpy
 
 
@@ -90,3 +92,39 @@ class QChemMP4SDTQTest(GenericMP2Test):
     """Customized MP4-SD(T)Q unittest"""
 
     level = 5
+
+
+class GenericDoubleHybridTest:
+    """Generic double-hybrid DFT unittest"""
+
+    # Total energy (hartree) printed by the program, dispersion correction included
+    total_energy = None
+
+    def testsizeandshape(self, data: "ccData") -> None:
+        """(Double hybrid) Is there one MP2 energy per SCF energy?"""
+        assert data.mpenergies.shape == (len(data.scfenergies), 1)
+
+    def testsign(self, data: "ccData") -> None:
+        """Is the MP2-like correlation of the double hybrid negative?"""
+        assert numpy.all(data.mpenergies[:, 0] - data.scfenergies < 0.0)
+
+    def testtotalenergy(self, data: "ccData") -> None:
+        """Is the total energy the one printed by the program, dispersion included?"""
+        assert abs(
+            data.mpenergies[-1, 0] - utils.convertor(self.total_energy, "hartree", "eV")
+        ) < utils.convertor(1.0e-8, "hartree", "eV")
+
+
+class GaussianDoubleHybridTest(GenericDoubleHybridTest):
+    """Customized double-hybrid DFT unittest"""
+
+    # Gaussian 09, B2PLYP-D3(BJ): "E(B2PLYP) =" line
+    total_energy = -75.215693622163
+
+
+class OrcaDoubleHybridTest(GenericDoubleHybridTest):
+    """Customized double-hybrid DFT unittest"""
+
+    # ORCA 6.1, B2PLYP-D3(BJ): "FINAL SINGLE POINT ENERGY", which includes the
+    # dispersion correction, unlike "MP2 TOTAL ENERGY"
+    total_energy = -75.212306493028

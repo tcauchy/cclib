@@ -148,6 +148,23 @@ class ORCA(logfileparser.Logfile):
                     break
                 self.scfenergies[i] += dispersionenergy
 
+        # The same holds for the MP2 total energy of a double-hybrid functional
+        # ("MP2 TOTAL ENERGY"), which has to include the dispersion energy as well to
+        # match the "FINAL SINGLE POINT ENERGY". Only done when there is one
+        # dispersion energy per MP2 energy.
+        if hasattr(self, "mpenergies") and hasattr(self, "dispersionenergies"):
+            if len(self.mpenergies) == len(self.dispersionenergies):
+                for mpenergies, dispersionenergy in zip(self.mpenergies, self.dispersionenergies):
+                    for j in range(len(mpenergies)):
+                        mpenergies[j] += dispersionenergy
+            else:
+                self.logger.warning(
+                    "The number of MP2 and dispersion energies are not equal: %d vs. %d, "
+                    "can't add dispersion energy to the MP2 energies",
+                    len(self.mpenergies),
+                    len(self.dispersionenergies),
+                )
+
         self.sort_et()
 
         # If we previously stored the mem per cpu, add the total mem now.
