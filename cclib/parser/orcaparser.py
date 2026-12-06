@@ -2483,13 +2483,23 @@ Dispersion correction           -0.016199959
         # TODO: add quadrupole moment parsing, which can be optionally calculated with ORCA
 
         # the origin/reference might be printed in multiple places in the output file
-        # depending on the calculation type
-        if line.startswith("The origin for moment calculation is"):
-            tmp_reference = line.split()[-3:]
-            reference_x = float(tmp_reference[0].replace("(", "").replace(",", ""))
-            reference_y = float(tmp_reference[1])
-            reference_z = float(tmp_reference[2].replace(")", ""))
-            self.reference = numpy.array([reference_x, reference_y, reference_z])
+        # depending on the calculation type, always in bohr (the center of mass by default).
+        # Until ORCA 5, on its own line:
+        #
+        # The origin for moment calculation is the CENTER OF MASS  = ( 3.400657,  2.365003  0.847905)
+        #
+        # Since ORCA 6, with the settings of the properties, with or without parentheses:
+        #
+        # Choice of electric origin               ... Center of mass
+        # Position of electric origin             ...     3.400657     2.365003     0.847905
+        #
+        # Choice of electric origin   ... Center of mass
+        # Position of electric origin ... (  3.4007,  2.3650,  0.8479)
+        if line.startswith(("The origin for moment calculation is", "Position of electric origin")):
+            separator = "=" if line.startswith("The origin") else "..."
+            tokens = line.split(separator)[-1].replace("(", " ").replace(")", " ")
+            reference = numpy.array([float(x) for x in tokens.replace(",", " ").split()])
+            self.reference = utils.convertor(reference, "bohr", "Angstrom")
 
         if line.startswith("DIPOLE MOMENT"):
             self.skip_lines(inputfile, "d")
