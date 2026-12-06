@@ -409,7 +409,7 @@ moments
 
 This attribute contains the dipole moment vector and any higher electrostatic multipole moments for the whole molecule. It comprises a list of one dimensional arrays,
 
-* the first is the reference point used in the multipole expansion, which is normally the center of mass,
+* the first is the reference point used in the multipole expansion, which is normally the center of mass, in Å (as ``atomcoords``),
 * the second is the dipole moment vector, in Debyes (:math:`\mathbf{\mathrm{D}}`),
 * the third array contains the raw molecular quadrupole moments in lexicographical order, that is the XX, XY, XZ, YY, YZ and ZZ moments, in Buckinghams (:math:`\mathbf{\mathrm{B}}`),
 * any further arrays contain the raw molecular multipole moments of higher rank, in lexicographical order and in units of :math:`\mathbf{\mathrm{D}} \cdot Å^{L-1} = 10^{-10} \mathrm{esu} \cdot Å^L`
