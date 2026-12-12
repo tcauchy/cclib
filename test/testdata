@@ -389,6 +389,11 @@ SP        ORCA        SMDCPCMMetadataTest   basicORCA5.0                water_hf
 SP        ORCA        CPCMMetadataTest      basicORCA6.0                water_hf_solvent_cpcm.log
 SP        ORCA        CPCMCOSMOMetadataTest basicORCA6.0                water_hf_solvent_cpcm_cosmo.log
 SP        ORCA        SMDCPCMMetadataTest   basicORCA6.0                water_hf_solvent_smd.log
+SP        ORCA        IEFPCMMetadataTest    basicORCA7.0                water_hf_solvent_moist_iefpcm.log
+SP        ORCA        IEFPCMMetadataTest    basicORCA7.0                water_hf_solvent_moist_block.log
+SP        ORCA        CPCMMetadataTest      basicORCA7.0                water_hf_solvent_moist_cpcm.log
+SP        ORCA        CPCMCOSMOMetadataTest basicORCA7.0                water_hf_solvent_moist_cosmo.log
+SP        ORCA        SSVPEMetadataTest     basicORCA7.0                water_hf_solvent_moist_ssvpe.log
 SP        PySCF       IEFPCMMetadataTest    basicPySCF2.6               water_hf_solvent_pcm.py
 SP        QChem       COSMOMetadataTest          basicQChem6.0          water_hf_solvent_cosmo.out
 SP        QChem       CPCMCOSMOMetadataTest      basicQChem6.0          water_hf_solvent_pcm_cosmo.out

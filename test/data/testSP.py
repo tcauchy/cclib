@@ -892,6 +892,12 @@ class IEFPCMMetadataTest(SolventMetadataTest):
     model = "IEFPCM"
 
 
+class SSVPEMetadataTest(SolventMetadataTest):
+    """Check we can parse implicit solvent data."""
+
+    model = "SS(V)PE"
+
+
 class SCIPCMMetadataTest(SolventMetadataTest):
     """Check we can parse implicit solvent data."""
 

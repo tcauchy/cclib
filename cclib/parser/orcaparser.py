@@ -491,6 +491,63 @@ class ORCA(logfileparser.Logfile):
                     # Only get this for SMD.
                     self.metadata["solvent_name"] = line.split()[-1].lower()
 
+        # Since ORCA 7.0, implicit solvation may run through MOIST (Modular and Open-source
+        # Implicit Solvation Toolkit) instead of the native CPCM: with a MOIST-only keyword
+        # (IEFPCM, SSVPE, SOLVENT(name), a MOIST cavity such as SVDW-DROP...) or a %moist block,
+        # in which case CPCM(solvent) and COSMO(solvent) run through MOIST as well.
+        #
+        # ---------------------
+        # MOIST SOLVATION MODEL
+        # ---------------------
+        # ...
+        # Cavity (SvdW-DROP):
+        #   Level set                 ... SvdW
+        # ...
+        # Component 1 (IEF-PCM):
+        #   Integral-equation formulation of the polarizable continuum model
+        #   Epsilon                   ...         2.374100
+        #   Solver                    ...         2 Iterative (GMRES)
+        #   Storage                   ...         1 Dense
+        #
+        # Component 2 (GOSTSHYP):
+        #   Gaussians On Surface Tesserae To Simulate HYdrostatic Pressure
+        #   Pressure                  ...         3.40E-05 Eh/bohr^3          1.000000 GPa
+        # ...
+        # MOIST setup                 ... done in     0.0s
+        if line.strip() == "MOIST SOLVATION MODEL":
+            # The same names as for the native CPCM and for Q-Chem; COSMO is the conductor
+            # model with f(eps) = (eps - 1)/(eps + 1/2), as "Epsilon function type COSMO"
+            # of the native CPCM.
+            moist_models = {"IEF-PCM": "IEFPCM", "COSMO": "CPCM-COSMO"}
+            models = []
+            self.metadata["solvent_params"] = {}
+            while "MOIST setup" not in line:
+                line = next(inputfile)
+                if line.startswith("Component "):
+                    # "Component 1 (SS(V)PE):"
+                    model = line[line.index("(") + 1 : line.rindex(")")]
+                    models.append(moist_models.get(model, model))
+                elif line.split()[:1] == ["Epsilon"]:
+                    self.metadata["solvent_params"]["epsilon"] = float(line.split()[-1])
+            # Several components (a continuum model and a pressure model) are printed as
+            # "IEF-PCM + GOSTSHYP".
+            self.metadata["solvent_model"] = "+".join(models)
+
+            # The solvent name is not printed, only echoed with the input:
+            # ! IEFPCM SOLVENT(water) / ! CPCM(water) SVDW-DROP, or Name "water"
+            # in the %solvent sub-block of %moist.
+            for keyword in self.metadata.get("keywords", []):
+                match = re.fullmatch(r"(?:SOLVENT|CPCMC?|COSMO)\((.+)\)", keyword, re.IGNORECASE)
+                if match:
+                    self.metadata["solvent_name"] = match.group(1).lower()
+            match = re.search(
+                r"%moist\b.*?\bName\s+\"?([^\"\s]+)",
+                self.metadata.get("input_file_contents", ""),
+                re.IGNORECASE | re.DOTALL,
+            )
+            if match:
+                self.metadata["solvent_name"] = match.group(1).lower()
+
         # In Orca <= 5.x, SCF convergence output begins with:
         #
         # --------------
