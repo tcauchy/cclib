@@ -27,6 +27,10 @@ class GenericMP2Test:
             corrections = data.mpenergies[:, self.level - 2] - data.mpenergies[:, self.level - 3]
         assert numpy.all(corrections < 0.0)
 
+    def testmp2total(self, data: "ccData") -> None:
+        """Is the MP2 energy a total energy, below the SCF energy, at every level?"""
+        assert numpy.all(data.mpenergies[:, 0] - data.scfenergies < 0.0)
+
 
 class GenericMP3Test(GenericMP2Test):
     """Generic MP3 unittest"""

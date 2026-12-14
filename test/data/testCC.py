@@ -147,12 +147,26 @@ class NWChemCCSDPTTest(GenericCCSDPTTest):
     corr_energy = -0.053506090792006
 
 
-class OrcaCCSDTest(GenericCCSDTest):
+class OrcaCCMP2Test:
+    """The MP2 energy that ORCA prints before the coupled cluster iterations"""
+
+    # ORCA 5.0, "E(MP2)" line (correlation energy only)
+    mp2_corr_energy = -0.035800128
+
+    def testmp2energy(self, data: "ccData") -> None:
+        """Is the MP2 energy a total energy (SCF plus the MP2 correlation)?"""
+        e_corr = data.mpenergies[0, 0] - data.scfenergies[0]
+        assert pytest.approx(e_corr, rel=self.rel_thresh) == utils.convertor(
+            self.mp2_corr_energy, "hartree", "eV"
+        )
+
+
+class OrcaCCSDTest(OrcaCCMP2Test, GenericCCSDTest):
     # ORCA 5.0
     corr_energy = -0.049913571
 
 
-class OrcaCCSDPTTest(GenericCCSDPTTest):
+class OrcaCCSDPTTest(OrcaCCMP2Test, GenericCCSDPTTest):
     # ORCA 5.0
     corr_energy = -0.049982067
 

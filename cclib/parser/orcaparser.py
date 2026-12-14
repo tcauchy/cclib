@@ -844,15 +844,23 @@ Dispersion correction           -0.016199959
         # <T|T>                                      ...      0.087231847
         # Number of pairs included                   ... 55
         # Total number of pairs                      ... 55
+        #
+        # In the MP3 output, E(MP2) is the total MP2 energy and EC(MP2) its correlation
+        # part. In the coupled cluster output, E(MP2) is the MP2 correlation energy only,
+        # and the total MP2 energy (reference energy plus that correlation) is the
+        # initial energy of the iterations, on the next line.
         if "E(MP2)" in line:
-            self.append_attribute("mpenergies", [utils.float(line.split()[-1])])
+            if "EC(MP2)" in line:
+                self.append_attribute("mpenergies", [utils.float(line.split()[2])])
 
-            line = next(inputfile)
-            if line[:6] == "E(MP3)":
-                self.metadata["methods"].append("MP3")
-                self.mpenergies[-1].append(utils.float(line.split()[2]))
+                line = next(inputfile)
+                if line[:6] == "E(MP3)":
+                    self.metadata["methods"].append("MP3")
+                    self.mpenergies[-1].append(utils.float(line.split()[2]))
             else:
+                line = next(inputfile)
                 assert line[:14] == "Initial E(tot)"
+                self.append_attribute("mpenergies", [utils.float(line.split()[-1])])
 
         # ----------------------
         # COUPLED CLUSTER ENERGY
