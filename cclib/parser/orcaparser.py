@@ -1001,12 +1001,29 @@ Dispersion correction           -0.016199959
         O      0.000000    0.000000    1.000000
         H      0.000000    1.000000    1.000000
         """
+        #
+        # The openCOSMO-RS module prints the coordinates of the solute and then those of the
+        # solvent, without the dashed line under the title:
+        #
+        # ----------------------
+        # SOLVENT INFORMATION
+        # ----------------------
+        # Solvent name                                ... WATER
+        # ...
+        # CARTESIAN COORDINATES (ANGSTROEM)
+        #   O     -0.000795    0.401428    0.000000
+        #
+        # The solvent is not the molecule of the calculation: its coordinates are skipped.
+        if line.strip() == "SOLVENT INFORMATION":
+            self.solvent_coordinates_next = True
+
         if line[0:33] == "CARTESIAN COORDINATES (ANGSTROEM)":
-            next(inputfile)
+            line = next(inputfile)
+            if line[:3] == "---":
+                line = next(inputfile)
 
             atomnos = []
             atomcoords = []
-            line = next(inputfile)
             while len(line) > 1:
                 atom, x, y, z = line.split()
                 if atom[-1] != ">":
@@ -1014,9 +1031,12 @@ Dispersion correction           -0.016199959
                     atomcoords.append([float(x), float(y), float(z)])
                 line = next(inputfile)
 
-            self.set_attribute("natom", len(atomnos))
-            self.set_attribute("atomnos", atomnos)
-            self.append_attribute("atomcoords", atomcoords)
+            if getattr(self, "solvent_coordinates_next", False):
+                self.solvent_coordinates_next = False
+            else:
+                self.set_attribute("natom", len(atomnos))
+                self.set_attribute("atomnos", atomnos)
+                self.append_attribute("atomcoords", atomcoords)
 
         """ Grab atom masses
         ----------------------------

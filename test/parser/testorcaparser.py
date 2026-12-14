@@ -152,3 +152,14 @@ def test_moist_several_components() -> None:
     assert data.metadata["solvent_model"] == "IEFPCM+GOSTSHYP"
     assert data.metadata["solvent_name"] == "toluene"
     assert abs(data.metadata["solvent_params"]["epsilon"] - 2.3741) < 1.0e-4
+
+
+def test_opencosmors_coordinates() -> None:
+    """The openCOSMO-RS module prints the solute and then the solvent, without the dashed
+    line under "CARTESIAN COORDINATES (ANGSTROEM)": the coordinates are those of the solute,
+    with every atom."""
+    data = cclib.io.ccread(__datadir__ / "basicORCA6.1/water_opencosmors.out")
+    assert data.natom == 3
+    assert list(data.atomnos) == [8, 1, 1]
+    assert len(data.atomcoords) == 1
+    assert abs(data.atomcoords[0][0][2] - 0.1173) < 1.0e-6
