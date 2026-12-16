@@ -86,6 +86,15 @@ class GaussianMP4SDTQTest(GenericMP2Test):
     level = 4
 
 
+class GaussianMP5Test(GenericMP5Test):
+    """Customized MP5 unittest (unrestricted reference)"""
+
+    def testmethods(self, data: "ccData") -> None:
+        """Is the unrestricted reference Hartree-Fock, not DFT?"""
+        assert data.metadata["methods"] == ["HF", "MP2", "MP3", "MP4", "MP5"]
+        assert "functional" not in data.metadata
+
+
 class QChemMP4SDQTest(GenericMP2Test):
     """Customized MP4-SDQ unittest"""
 

@@ -1185,7 +1185,7 @@ class Gaussian(logfileparser.Logfile):
         #   to terminate a loop when extracting SCF convergence information.
         if not self.BOMD and line[1:9] == "SCF Done":
             t1 = line.split()[2]
-            if t1 == "E(RHF)":
+            if t1 in ("E(RHF)", "E(UHF)", "E(ROHF)"):
                 self.metadata["methods"].append("HF")
             else:
                 self.metadata["methods"].append("DFT")
