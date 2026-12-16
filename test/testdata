@@ -222,8 +222,8 @@ MP        Gaussian    GaussianMP4SDQTest    basicGaussian09       water_mp4sdq.l
 MP        Gaussian    GaussianMP4SDQTest    basicGaussian16       water_mp4sdq.log
 MP        Gaussian    GaussianMP4SDTQTest   basicGaussian09       water_mp4.log
 MP        Gaussian    GaussianMP4SDTQTest   basicGaussian16       water_mp4.log
-MP        Gaussian    GenericMP5Test        basicGaussian09       water_mp5.log
-MP        Gaussian    GenericMP5Test        basicGaussian16       water_mp5.log
+MP        Gaussian    GaussianMP5Test       basicGaussian09       water_mp5.log
+MP        Gaussian    GaussianMP5Test       basicGaussian16       water_mp5.log
 MP        Gaussian    GaussianDoubleHybridTest basicGaussian09     water_b2plyp_d3bj.log
 MP        Jaguar      GenericMP2Test        basicJaguar7.0        water_lmp2.out
 MP        Jaguar      GenericMP2Test        basicJaguar8.3        water_lmp2.out
