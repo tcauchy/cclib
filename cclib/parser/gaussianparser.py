@@ -1022,6 +1022,10 @@ class Gaussian(logfileparser.Logfile):
             scfvalues = []
             line = next(inputfile)
             while line.find("SCF Done") == -1:
+                # Printed inside the SCF when the reaction field is read (NonEq=Read)
+                if line.strip().startswith("NEqPCM:  Using"):
+                    self.pcm_regime = line.split()[2]
+
                 self.updateprogress(inputfile, "QM convergence", self.fupdate)
 
                 # SCI-PCM solvent info appears in each SCF section...
@@ -1107,6 +1111,10 @@ class Gaussian(logfileparser.Logfile):
         # Note: this needs to follow the section where 'SCF Done' is used
         #   to terminate a loop when extracting SCF convergence information.
         if not self.BOMD and line[1:9] == "SCF Done":
+            # A ground state in the reaction field of another state, SCRF=(Read) with NonEq=Read, is out of equilibrium
+            if hasattr(self, "pcm_regime"):
+                self.metadata["scf_solvation"] = self.pcm_regime
+
             t1 = line.split()[2]
             if t1 in ("E(RHF)", "E(UHF)", "E(ROHF)"):
                 self.metadata["methods"].append("HF")
@@ -1695,8 +1703,40 @@ class Gaussian(logfileparser.Logfile):
         if line.strip() == "EOM-CCSD":
             self.metadata["excited_states_method"] = "EOM-CCSD"
 
+        # Solvation regime (PCM) of the next energies:
+        #  NEqPCM:  Using non-equilibrium solvation (IEInf=1, Eps=  24.8520, EpsInf=   1.8526)
+        # TD-DFT single points are out of equilibrium by default and excited state optimizations in equilibrium.
+        if line.strip().startswith("NEqPCM:  Using"):
+            self.pcm_regime = line.split()[2]
+
+        # Excitation energy with the state-specific solvent response of one state:
+        #  PCM State-Specific 1st Order Perturbation Theory - Equilibrium solvation.      (Gaussian 09)
+        #  PCM Corrected Linear-Response - Equilibrium solvation:                         (Gaussian 16)
+        #  Corrected transition energy               =    3.1447          eV
+        #  Total energy after correction             = -153.708360701     a.u.
+        if line.strip().startswith(
+            ("PCM State-Specific 1st Order Perturbation Theory -", "PCM Corrected Linear-Response -")
+        ):
+            self.metadata["state_specific_solvation"] = {
+                "method": "cLR",
+                "regime": line.split(" - ")[1].split()[0].lower(),
+            }
+        if line[1:30] == "Total energy after correction" and "state_specific_solvation" in self.metadata:
+            self.metadata["state_specific_solvation"]["total_energy"] = float(line.split()[5])
+
+        # The same from the external iterations of SCRF=(ExternalIteration) with TD:
+        #  After PCM corrections, the energy is  -153.687679826     a.u.
+        if line[1:37] == "After PCM corrections, the energy is" and hasattr(self, "etenergies"):
+            self.metadata["state_specific_solvation"] = {
+                "method": "external iteration",
+                "regime": self.metadata.get("excited_states_solvation"),
+                "total_energy": float(line.split()[6]),
+            }
+
         # Electronic transitions.
         if line[1:14] == "Excited State":
+            if hasattr(self, "pcm_regime"):
+                self.metadata["excited_states_solvation"] = self.pcm_regime
             # Excited State 1:
             et_index = float(line.split()[2][:-1])
 

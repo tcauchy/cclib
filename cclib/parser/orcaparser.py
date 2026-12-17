@@ -1504,6 +1504,11 @@ Dispersion correction           -0.016199959
 
                 self.metadata["excited_states_method"] = method
 
+        # Solvation regime of the excited states (CPCMEQ: out of equilibrium by default, in equilibrium with gradients)
+        #     LR-CPCM (equilibrium)
+        if line.strip() in ("LR-CPCM (equilibrium)", "LR-CPCM (non-equilibrium)"):
+            self.metadata["excited_states_solvation"] = line.split("(")[1].split(")")[0]
+
         # Read TDDFT information
         if any(
             x in line
