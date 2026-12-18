@@ -1441,8 +1441,26 @@ Dispersion correction           -0.016199959
                 enthalpy = self.electronic_energy + thermal_translational_correction
             self.set_attribute("enthalpy", enthalpy)
 
-            # Entropy
+            # Entropy, after the point group and symmetry number of the rotational entropy and
+            # the model of the vibrational entropy (printed by ORCA 5 and later):
+            # Point Group:  C2h, Symmetry Number:   2
+            # ...
+            # Vibrational entropy computed according to the QRRHO of S. Grimme
+            # Chem.Eur.J. 2012 18 9955 using a reference frequency of 100.0 cm-1
+            # (the reference frequency is printed since ORCA 6)
             while line[:18] != "Electronic entropy":
+                match = re.match(r"Point Group:\s+([^,\s]+),\s+Symmetry Number:\s+(\d+)", line)
+                if match:
+                    self.metadata["thermochemistry_point_group"] = match.group(1).lower()
+                    self.metadata["rotational_symmetry_number"] = int(match.group(2))
+                if line.startswith("Vibrational entropy computed according to the QRRHO"):
+                    self.metadata["vibrational_entropy_model"] = "QRRHO"
+                    line = next(inputfile)
+                    match = re.search(r"reference frequency of\s+([-.\d]+)\s+cm-1", line)
+                    if match:
+                        self.metadata["vibrational_entropy_reference_frequency"] = float(
+                            match.group(1)
+                        )
                 line = next(inputfile)
             electronic_entropy = float(line.split()[3])
             vibrational_entropy = float(next(inputfile).split()[3])  # noqa: F841

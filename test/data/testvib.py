@@ -320,6 +320,11 @@ class GaussianIRTest(GenericIRTest):
         """Is the length of vibsyms correct?"""
         assert len(data.vibsyms) == numvib
 
+    @skipForParser("FChk", "not printed")
+    def testrotationalsymmetrynumber(self, data) -> None:
+        """Is the rotational symmetry number that of C2h?"""
+        assert data.metadata["rotational_symmetry_number"] == 2
+
 
 class JaguarIRTest(GenericIRTest):
     """Customized vibrational frequency unittest"""
@@ -385,6 +390,20 @@ class OrcaIRTest(GenericIRTest):
 
     # ORCA 6.0/dvb_ir.out
     rotconsts = [4.614498, 0.685206, 0.596614]
+
+    def testrotationalsymmetrynumber(self, data) -> None:
+        """Are the point group and rotational symmetry number those of C2h?"""
+        assert data.metadata["thermochemistry_point_group"] == "c2h"
+        assert data.metadata["rotational_symmetry_number"] == 2
+
+    def testvibrationalentropymodel(self, data) -> None:
+        """Is the vibrational entropy the quasi-RRHO of Grimme?"""
+        assert data.metadata["vibrational_entropy_model"] == "QRRHO"
+
+    @skipForLogfile("ORCA/basicORCA5.0", "not printed before ORCA 6")
+    def testvibrationalentropyreferencefrequency(self, data) -> None:
+        """Is the reference frequency of the quasi-RRHO model 100 cm-1?"""
+        assert data.metadata["vibrational_entropy_reference_frequency"] == 100.0
 
 
 class Psi4HFIRTest(GenericIRTest):

@@ -2582,6 +2582,11 @@ class Gaussian(logfileparser.Logfile):
             self.set_attribute("temperature", float(line.split()[1]))
             self.set_attribute("pressure", float(line.split()[4]))
 
+        # Symmetry number used for the rotational entropy, from the full point group:
+        #  Rotational symmetry number  2.
+        if line[1:27] == "Rotational symmetry number":
+            self.metadata["rotational_symmetry_number"] = int(float(line.split()[3]))
+
         # Static polarizability (from `polar`), lower triangular
         # matrix.
         if line[1:26] == "SCF Polarizability for W=":

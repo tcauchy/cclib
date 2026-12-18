@@ -363,10 +363,14 @@ A dictionary containing metadata_ (data about data) for the calculation. Current
 * ``package``: A string with the name of the quantum chemistry program used.
 * ``package_version``: A string representation of the package version. It is formatted to allow comparison using relational operators.
 * ``ri``: A dictionary with the resolution-of-the-identity (density fitting) approximations used, by term: ``J`` (Coulomb), ``K`` (exchange) and ``C`` (correlation); for example ``{"J": "RI", "K": "COSX"}`` for ORCA's RIJCOSX, ``{"J": "RI", "K": "RI"}`` for RIJK, ``{"J": "RI"}`` for RIJONX or Gaussian density fitting, ``{"C": "RI"}`` for RI-MP2. A term is absent when no approximation is reported for it, and the key is absent without any.
+* ``rotational_symmetry_number``: An integer, the rotational symmetry number used by the program for the rotational entropy of the thermochemistry (Gaussian: from the full point group; ORCA: see ``thermochemistry_point_group``).
 * ``symmetry_detected``: A string representing the full or largest point group detected by the program.
 * ``symmetry_used``: A string representing the point group used by the program for the calculation. This may be different from ``symmetry_detected`` if the full point group is non-abelian and the program can only take advantage of abelian groups. For example, when performing a calculation on benzene with symmetry turned on, ``symmetry_detected`` may be ``d6h``, but ``symmetry_used`` is most likely ``d2h``, since D2h is the largest abelian subgroup of D6h.
+* ``thermochemistry_point_group``: A string with the point group that ORCA detects at the start of the thermochemistry for the rotational symmetry number; it is detected there even when the calculation does not use symmetry.
 * ``success``: A boolean for whether or not the calculation completed properly.
 * ``unrestricted``: A boolean for whether or not the calculation was performed with a unrestricted wavefunction.
+* ``vibrational_entropy_model``: A string with the model of the vibrational entropy of the thermochemistry, when the program names it: ``QRRHO`` for the quasi-rigid-rotor harmonic oscillator of Grimme (Chem. Eur. J. 2012, 18, 9955), used by default by ORCA 5 and later. It is absent for the harmonic oscillator, which Gaussian uses without naming it.
+* ``vibrational_entropy_reference_frequency``: The reference frequency of the ``QRRHO`` model, in cm-1, when printed (ORCA 6 and later).
 * ``wall_time``: A list of datetime.timedeltas containing the wall time of each calculation in the output.
 * ``warnings``: A list of strings, each of which is a warning produced during a calculation.
 
