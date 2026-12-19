@@ -2581,6 +2581,17 @@ class Gaussian(logfileparser.Logfile):
         if line[1:13] == "Temperature ":
             self.set_attribute("temperature", float(line.split()[1]))
             self.set_attribute("pressure", float(line.split()[4]))
+            # Frequency scale factor of the thermochemistry (Freq=ReadIsotopes), printed only when
+            # it is not 1:
+            #  Temperature   298.150 Kelvin.  Pressure   1.00000 Atm.
+            #  Thermochemistry will use frequencies scaled by 0.9700.
+            # The printed frequencies (vibfreqs) are never scaled.
+            self.metadata["thermochemistry_frequency_scale_factor"] = 1.0
+            self.metadata["vibfreqs_scale_factor"] = 1.0
+        if line.strip().startswith("Thermochemistry will use frequencies scaled by"):
+            self.metadata["thermochemistry_frequency_scale_factor"] = float(
+                line.split()[-1].rstrip(".")
+            )
 
         # Symmetry number used for the rotational entropy, from the full point group:
         #  Rotational symmetry number  2.

@@ -2,7 +2,14 @@
 #
 # This file is part of cclib (http://cclib.github.io) and is distributed under
 # the terms of the BSD 3-Clause License.
+from pathlib import Path
+
+import cclib
+from cclib.parser import utils
 from cclib.parser.gaussianparser import parse_route_line, parse_route_lines
+
+
+__datadir__ = Path(__file__).resolve().parent.parent.parent / "data" / "Gaussian"
 
 
 def test_parse_route_line() -> None:
@@ -31,3 +38,14 @@ def test_parse_route_lines() -> None:
         99: {5: 1, 9: 1},
     }
     assert parse_route_lines(original) == ref
+
+
+def test_frequency_scale_factor() -> None:
+    """Freq=ReadIsotopes with the scale factor 0.97: Gaussian scales the frequencies of the
+    thermochemistry only, so the zero-point energy is half the sum of the printed frequencies
+    times 0.97."""
+    data = cclib.io.ccread(__datadir__ / "basicGaussian09/water_hf_freq_readiso.log")
+    assert data.metadata["thermochemistry_frequency_scale_factor"] == 0.97
+    assert data.metadata["vibfreqs_scale_factor"] == 1.0
+    zpve = 0.5 * utils.convertor(0.97 * sum(data.vibfreqs), "wavenumber", "hartree")
+    assert abs(data.zpve - zpve) < 1.0e-6

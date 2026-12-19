@@ -163,3 +163,13 @@ def test_opencosmors_coordinates() -> None:
     assert list(data.atomnos) == [8, 1, 1]
     assert len(data.atomcoords) == 1
     assert abs(data.atomcoords[0][0][2] - 0.1173) < 1.0e-6
+
+
+def test_frequency_scale_factor() -> None:
+    """%freq ScalFreq 0.97: ORCA prints the frequencies already scaled, and uses them for the
+    thermochemistry, so the zero-point energy is half their sum."""
+    data = cclib.io.ccread(__datadir__ / "basicORCA7.0/water_hf_freq_scalfreq.log")
+    assert data.metadata["thermochemistry_frequency_scale_factor"] == 0.97
+    assert data.metadata["vibfreqs_scale_factor"] == 0.97
+    zpve = 0.5 * utils.convertor(sum(data.vibfreqs), "wavenumber", "hartree")
+    assert abs(data.zpve - zpve) < 1.0e-6

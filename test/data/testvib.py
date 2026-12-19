@@ -325,6 +325,12 @@ class GaussianIRTest(GenericIRTest):
         """Is the rotational symmetry number that of C2h?"""
         assert data.metadata["rotational_symmetry_number"] == 2
 
+    @skipForParser("FChk", "not printed")
+    def testfrequencyscalefactors(self, data) -> None:
+        """Are the frequencies unscaled, for the thermochemistry as in vibfreqs?"""
+        assert data.metadata["thermochemistry_frequency_scale_factor"] == 1.0
+        assert data.metadata["vibfreqs_scale_factor"] == 1.0
+
 
 class JaguarIRTest(GenericIRTest):
     """Customized vibrational frequency unittest"""
@@ -399,6 +405,11 @@ class OrcaIRTest(GenericIRTest):
     def testvibrationalentropymodel(self, data) -> None:
         """Is the vibrational entropy the quasi-RRHO of Grimme?"""
         assert data.metadata["vibrational_entropy_model"] == "QRRHO"
+
+    def testfrequencyscalefactors(self, data) -> None:
+        """Are the frequencies unscaled, for the thermochemistry as in vibfreqs?"""
+        assert data.metadata["thermochemistry_frequency_scale_factor"] == 1.0
+        assert data.metadata["vibfreqs_scale_factor"] == 1.0
 
     @skipForLogfile("ORCA/basicORCA5.0", "not printed before ORCA 6")
     def testvibrationalentropyreferencefrequency(self, data) -> None:

@@ -1,0 +1,11 @@
+! HF NOCOSX NORI STO-3G TightSCF TightOpt Freq
+%Pal NProcs 1 end
+%MaxCore 500
+%Freq
+    ScalFreq 0.97
+    end
+*xyz 0 1
+O            -0.00000000    -0.11915900     0.00000000
+H            -0.79064900     0.47663700     0.00000000
+H             0.79064900     0.47663700    -0.00000000
+*

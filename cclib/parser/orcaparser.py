@@ -2527,8 +2527,12 @@ Dispersion correction           -0.016199959
             line = next(inputfile)
 
             # Starting with 6.0, the point group is printed (but only for analytical freqs...)
-            # Starting with 4.1, a scaling factor for frequencies is printed
+            # Starting with 4.1, a scaling factor for frequencies is printed (%freq ScalFreq);
+            # it is already applied to the printed frequencies and to the thermochemistry
             if "Scaling factor for frequencies" in line:
+                factor = float(line.split()[5])
+                self.metadata["thermochemistry_frequency_scale_factor"] = factor
+                self.metadata["vibfreqs_scale_factor"] = factor
                 line = next(inputfile)
 
             if "Point group" in line:
